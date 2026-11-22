@@ -1,28 +1,28 @@
 {
   "season": "2026년 10월",
-  "currentRound": 6,
+  "currentRound": 7,
   "totalRounds": 15,
   "standings": [
     {
       "team": "C",
       "name": "C팀",
       "wins": 8,
-      "losses": 4,
+      "losses": 6,
       "points": 25.0
     },
     {
       "team": "B",
       "name": "B팀",
-      "wins": 6,
-      "losses": 6,
-      "points": 19.0
+      "wins": 7,
+      "losses": 7,
+      "points": 22.0
     },
     {
       "team": "A",
       "name": "A팀",
-      "wins": 4,
+      "wins": 6,
       "losses": 8,
-      "points": 12.0
+      "points": 18.0
     }
   ],
   "roundHistory": [
@@ -243,17 +243,54 @@
           "points": 50
         }
       }
+    },
+    {
+      "round": 7,
+      "teams": [
+        {
+          "team": "A",
+          "name": "A팀",
+          "record": "6승 8패",
+          "wins": 6,
+          "losses": 8,
+          "points": 18.0
+        },
+        {
+          "team": "B",
+          "name": "B팀",
+          "record": "7승 7패",
+          "wins": 7,
+          "losses": 7,
+          "points": 22.0
+        },
+        {
+          "team": "C",
+          "name": "C팀",
+          "record": "8승 6패",
+          "wins": 8,
+          "losses": 6,
+          "points": 25.0
+        }
+      ],
+      "awards": {
+        "mom": "신준현",
+        "doubleDouble": "권인회, 김정호, 김동광",
+        "topScorer": {
+          "name": "송진수",
+          "points": 51
+        }
+      }
     }
   ],
   "updatedRounds": [
-    6
+    7
   ],
   "displayAwards": {
-    "mom": "박문용",
-    "doubleDouble": "-",
+    "mom": "신준현",
+    "doubleDouble": "권인회, 김정호, 김동광",
     "topScorer": {
-      "name": "강재훈",
-      "points": 50
+      "name": "송진수",
+      "points": 51
     }
   }
 }
