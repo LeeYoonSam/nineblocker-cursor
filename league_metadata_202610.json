@@ -1,28 +1,28 @@
 {
   "season": "2026년 10월",
-  "currentRound": 7,
+  "currentRound": 8,
   "totalRounds": 15,
   "standings": [
     {
       "team": "C",
       "name": "C팀",
+      "wins": 9,
+      "losses": 7,
+      "points": 28.0
+    },
+    {
+      "team": "A",
+      "name": "A팀",
       "wins": 8,
-      "losses": 6,
-      "points": 25.0
+      "losses": 8,
+      "points": 24.0
     },
     {
       "team": "B",
       "name": "B팀",
       "wins": 7,
-      "losses": 7,
+      "losses": 9,
       "points": 22.0
-    },
-    {
-      "team": "A",
-      "name": "A팀",
-      "wins": 6,
-      "losses": 8,
-      "points": 18.0
     }
   ],
   "roundHistory": [
@@ -280,17 +280,54 @@
           "points": 51
         }
       }
+    },
+    {
+      "round": 8,
+      "teams": [
+        {
+          "team": "A",
+          "name": "A팀",
+          "record": "8승 8패",
+          "wins": 8,
+          "losses": 8,
+          "points": 24.0
+        },
+        {
+          "team": "B",
+          "name": "B팀",
+          "record": "7승 9패",
+          "wins": 7,
+          "losses": 9,
+          "points": 22.0
+        },
+        {
+          "team": "C",
+          "name": "C팀",
+          "record": "9승 7패",
+          "wins": 9,
+          "losses": 7,
+          "points": 28.0
+        }
+      ],
+      "awards": {
+        "mom": "이승민",
+        "doubleDouble": "이윤수",
+        "topScorer": {
+          "name": "송진수",
+          "points": 49
+        }
+      }
     }
   ],
   "updatedRounds": [
-    7
+    8
   ],
   "displayAwards": {
-    "mom": "신준현",
-    "doubleDouble": "권인회, 김정호, 김동광",
+    "mom": "이승민",
+    "doubleDouble": "이윤수",
     "topScorer": {
       "name": "송진수",
-      "points": 51
+      "points": 49
     }
   }
 }
