@@ -4,7 +4,7 @@
 
 [![Live Demo](https://img.shields.io/badge/🔗_Live_Demo-Click_Here-ff6b35?style=for-the-badge)](https://leeyoonsam.github.io/nineblocker-cursor/)
 
-![Preview](https://img.shields.io/badge/Season-2026.01-orange)
+![Preview](https://img.shields.io/badge/Season-2026.10-orange)
 ![Tech](https://img.shields.io/badge/Tech-HTML%20%7C%20CSS%20%7C%20JS-blue)
 ![AI](https://img.shields.io/badge/AI-Gemini%202.0-green)
 
@@ -56,8 +56,7 @@
 nineblockers-cursor/
 ├── .claude/
 │   └── commands/
-│       ├── sync-league.md   # 리그 데이터 동기화 커맨드
-│       └── sync-docs.md     # 문서 동기화 커맨드
+│       └── sync-league.md   # 리그 기록 동기화 커맨드
 ├── .github/
 │   └── ISSUE_TEMPLATE/
 │       └── feature_request.md  # 기능 요청 템플릿
@@ -69,7 +68,7 @@ nineblockers-cursor/
 ├── league_metadata_YYYYMM.json # 시즌별 메타데이터
 ├── metadata_manifest.json   # 메타데이터 매니페스트
 ├── season_awards.json       # 시즌별 시상 내역 (역대 시상)
-├── CLAUDE.md                # Claude 규칙
+├── CLAUDE.md                # Claude 규칙 (커밋, 문서 자동 동기화)
 └── README.md                # 프로젝트 문서
 ```
 
@@ -122,19 +121,7 @@ const SEASONS = ['202701', '202601', '202508', ...];  // 새 시즌을 배열 �
 
 ## 📄 문서 동기화
 
-프로젝트 변경사항과 문서가 잘 맞는지 확인하고 자동으로 업데이트합니다.
-
-### Claude Code 슬래시 커맨드
-
-```
-/sync-docs
-```
-
-**자동 처리 내용:**
-1. 프로젝트 파일 구조와 README.md 비교
-2. 새로 추가된 파일/커맨드 감지
-3. 삭제된 파일 감지
-4. README.md 파일 구조 섹션 자동 업데이트
+별도 커맨드 없이, Claude Code로 코드·지침을 변경하면 `CLAUDE.md`의 문서 동기화 규칙에 따라 같은 작업 안에서 README.md가 함께 갱신됩니다.
 
 ---
 
