@@ -756,20 +756,21 @@
       return rows;
     }
 
-    // 출석 50% 이상 선수 중 총점 하위 6명 (6번째와 동점인 선수 포함)
+    // 출석 50% 이상 선수 중 누적득점 하위 6명 (6번째와 동점인 선수 포함)
     const BONUS_COUNT = 6;
-    function bonusTargets(rows, rounds) {
-      const eligible = rows.filter(r => r.p.출석 * 2 >= rounds).sort((a, b) => a.total - b.total);
-      if (eligible.length <= BONUS_COUNT) return new Set(eligible.map(r => r.p));
-      const cutoff = eligible[BONUS_COUNT - 1].total;
-      return new Set(eligible.filter(r => r.total <= cutoff).map(r => r.p));
+    function bonusTargets(players, rounds) {
+      const pts = p => p.득점.누적득점;
+      const eligible = players.filter(p => p.출석 * 2 >= rounds).sort((a, b) => pts(a) - pts(b));
+      if (eligible.length <= BONUS_COUNT) return new Set(eligible);
+      const cutoff = pts(eligible[BONUS_COUNT - 1]);
+      return new Set(eligible.filter(p => pts(p) <= cutoff));
     }
 
     function renderRanking() {
       const rounds = metadataCache[currentSeason]?.currentRound ?? leagueData.총라운드;
       const rows = computeRanking(leagueData.선수목록);
-      const bonus = bonusTargets(rows, rounds);
-      $('bonusRule').textContent = `출석 50%(${rounds}라운드 중 ${Math.ceil(rounds / 2)}회) 이상 선수 중 총점 하위 ${BONUS_COUNT}명 · +1점 대상 (총점 미포함)`;
+      const bonus = bonusTargets(leagueData.선수목록, rounds);
+      $('bonusRule').textContent = `출석 50%(${rounds}라운드 중 ${Math.ceil(rounds / 2)}회) 이상 선수 중 누적득점 하위 ${BONUS_COUNT}명 · +1점 대상 (총점 미포함)`;
       const headHtml = `
         <tr>
           <th class="col-rank sticky-1">#</th>
