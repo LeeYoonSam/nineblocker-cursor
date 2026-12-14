@@ -172,6 +172,12 @@
     .stats td .team-badge { font-family: var(--display); font-size: 18px; }
     .empty { padding: 48px; text-align: center; color: var(--ink-dim); font-family: var(--body); }
 
+    /* ===== 종합 랭킹 ===== */
+    .ranking-rules { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); line-height: 1.7; margin-bottom: 14px; }
+    .ranking-rules b { color: var(--ink); }
+    .ranking .stats thead th { cursor: default; }
+    .ranking .stats td.total { color: var(--volt); font-weight: 700; }
+
     /* ===== 부문별 선두 ===== */
     .leaders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--ink); border: 2px solid var(--ink); }
     .ld-card { background: var(--bg); padding: 18px 22px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
@@ -414,6 +420,7 @@
   <div class="tabs-bar" id="tabsBar">
     <div class="wrap tabs" role="tablist">
       <button class="tab active" role="tab" data-panel="records">선수 기록<em>BOX SCORE</em></button>
+      <button class="tab" role="tab" data-panel="ranking">종합 랭킹<em>RANKING</em></button>
       <button class="tab" role="tab" data-panel="leaders">부문별 선두<em>LEADERS</em></button>
       <button class="tab" role="tab" data-panel="rounds" data-needs-meta>라운드 기록<em>GAME LOG</em></button>
     </div>
@@ -433,6 +440,16 @@
       </div>
       <div class="table-box" id="tableBox">
         <table class="stats" id="statsTable"><thead id="statsHead"></thead><tbody id="tableBody"></tbody></table>
+      </div>
+    </section>
+
+    <section class="panel ranking" id="panel-ranking" hidden>
+      <p class="ranking-rules">
+        <b>득점·리바운드·어시스트·스틸·블록·3점슛</b> (누적 기준): 기록 1개 이상인 선수 수가 1위 점수, 순위가 내려갈수록 1점씩 감소 · 기록 0개는 0점<br>
+        <b>동점</b>: 같은 점수·같은 순위, 다음 순위는 동점 인원만큼 건너뜀 · <b>출석</b>: 출석 1회당 1점
+      </p>
+      <div class="table-box">
+        <table class="stats" id="rankingTable"><thead id="rankingHead"></thead><tbody id="rankingBody"></tbody></table>
       </div>
     </section>
 
@@ -685,8 +702,9 @@
     function showPanel(name) {
       activePanel = name;
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.panel === name));
-      ['records', 'leaders', 'rounds'].forEach(p => $(`panel-${p}`).hidden = p !== name);
+      ['records', 'ranking', 'leaders', 'rounds'].forEach(p => $(`panel-${p}`).hidden = p !== name);
       if (name === 'records') layoutTable(); // 숨겨져 있던 동안 재지 못한 칸 폭을 다시 맞춤
+      if (name === 'ranking') layoutRanking();
       // 탭바가 위에 붙어 있을 때는 패널 시작 위치로 맞춤
       const bar = $('tabsBar');
       if (bar.getBoundingClientRect().top <= topbarHeight() + 1) {
@@ -710,6 +728,56 @@
           <ol class="ld-rest">${rest.map(p => `<li><span>${esc(p.선수명)}</span><b>${getPlayerValue(p, field)}</b></li>`).join('')}</ol>
         </article>`;
       }).join('');
+    }
+
+    // ===== 종합 랭킹 =====
+    // 항목별 점수 = 기록 1개 이상인 인원 - 나보다 기록이 높은 인원 (동점은 같은 점수, 기록 0개는 0점)
+    const RANK_CATS = GROUPS.map(g => ({ ...g, field: '누적' + g.key }));
+
+    function computeRanking(players) {
+      const pointsByCat = RANK_CATS.map(c => {
+        const pool = players.map(p => getPlayerValue(p, c.field)).filter(v => v > 0);
+        return new Map(players.map(p => {
+          const v = getPlayerValue(p, c.field);
+          return [p, v > 0 ? pool.length - pool.filter(x => x > v).length : 0];
+        }));
+      });
+      const rows = players.map(p => {
+        const points = pointsByCat.map(m => m.get(p));
+        const total = points.reduce((a, b) => a + b, 0) + p.출석;
+        return { p, points, total };
+      }).sort((a, b) => b.total - a.total || a.p.선수명.localeCompare(b.p.선수명));
+      // 동점은 같은 순위 (예: 22위, 22위, 24위)
+      rows.forEach((r, i) => { r.rank = i && rows[i - 1].total === r.total ? rows[i - 1].rank : i + 1; });
+      return rows;
+    }
+
+    function renderRanking() {
+      $('rankingHead').innerHTML = `
+        <tr>
+          <th class="col-rank sticky-1">#</th>
+          <th class="col-name sticky-2">선수</th>
+          <th>팀</th>
+          <th class="sorted">총점</th>
+          ${RANK_CATS.map((c, i) => `<th class="${i ? '' : 'grp-start'}"><span class="th-grp">${c.label}</span>${c.short}</th>`).join('')}
+          <th><span class="th-grp">출석</span>ATT</th>
+        </tr>`;
+      $('rankingBody').innerHTML = computeRanking(leagueData.선수목록).map(({ p, points, total, rank }) => `
+        <tr class="${rank <= 3 ? `top top-${rank}` : ''}">
+          <td class="col-rank sticky-1"><span class="rank-num">${rank}</span></td>
+          <td class="col-name sticky-2">${esc(p.선수명)}</td>
+          <td><span class="team-badge team-${esc(p.팀)}">${esc(p.팀)}</span></td>
+          <td class="hl total">${total}</td>
+          ${points.map((v, i) => `<td class="${i ? '' : 'grp-start'} ${v ? '' : 'avg'}">${v}</td>`).join('')}
+          <td>${p.출석}</td>
+        </tr>`).join('');
+      layoutRanking();
+    }
+
+    // 순위 열 실제 폭만큼 선수 열 고정 위치를 맞춤
+    function layoutRanking() {
+      const th = $('rankingHead').querySelector('th');
+      if (th && th.offsetWidth) $('rankingTable').style.setProperty('--rank-w', `${th.offsetWidth}px`);
     }
 
     function renderRounds(hist) {
@@ -832,6 +900,7 @@
       renderSeasonTabs();
       updateHeader();
       renderLeaders();
+      renderRanking();
       renderTable();
       chatHistory = []; // 시즌 변경 시 AI 대화 초기화
     }
@@ -943,7 +1012,7 @@
       if (document.querySelector('.modal.open:not(#apiKeyModal)')) closeModals();
       else chatModal.classList.remove('open');
     });
-    window.addEventListener('resize', () => { syncTopbarHeight(); layoutTable(); });
+    window.addEventListener('resize', () => { syncTopbarHeight(); layoutTable(); layoutRanking(); });
     window.addEventListener('scroll', updateFloatHead, { passive: true });
     $('tableBox').addEventListener('scroll', updateFloatHead, { passive: true });
 
