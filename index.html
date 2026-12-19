@@ -117,6 +117,7 @@
     /* 라운드 시상 띠 */
     .awards-strip { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); position: relative; }
     .ra-item { padding: 12px 28px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; border-right: 2px solid var(--ink); align-items: center; }
+    .ra-item { position: relative; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .ra-item:last-child { border-right: 0; }
     .ra-item:first-child { background: var(--volt); color: var(--volt-ink); }
     .ra-item:first-child .ra-label em { color: var(--volt-ink); opacity: .6; }
@@ -132,6 +133,7 @@
     @keyframes grow { from { transform: scaleX(0); } }
     @keyframes sweep { from { transform: translateX(-130%) skewX(-20deg); } to { transform: translateX(420%) skewX(-20deg); } }
     @keyframes sweep-again { from { transform: translateX(-130%) skewX(-20deg); } to { transform: translateX(420%) skewX(-20deg); } }
+    @keyframes pop { 40% { transform: scale(1.14); } }
     @keyframes slide-in { from { opacity: 0; transform: translateX(28px); } }
     @media (prefers-reduced-motion: no-preference) {
       /* 부문별 선두: 카드 순차 등장 + 빛 스윕 + 막대 성장 */
@@ -142,6 +144,12 @@
       .ld-card.play .ld-top { animation: rise .4s ease-out backwards; animation-delay: calc(var(--d) + 250ms); }
       .ld-card.play .ld-rest li { animation: rise .35s ease-out backwards; animation-delay: calc(var(--d) + 300ms + var(--j, 0) * 70ms); }
       .ld-card.play .ld-rest li::after { animation: grow .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--d) + 400ms + var(--j, 0) * 70ms); }
+      /* 라운드 어워드: 칸 순차 등장 + MOM 빛 스윕, 누르면 이름이 튀어오름 */
+      .ra-item.play { animation: rise .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+      .ra-item.play .ra-value { animation: slam .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+      .ra-item:first-child.play::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent); pointer-events: none; animation: sweep 1s ease-out both; animation-delay: 500ms; }
+      .ra-item.pop .ra-value { animation: pop .35s ease-out; }
+      .ra-item:active { opacity: .85; }
       /* 역대 시상: 시즌 카드 → 그랜드슬램 → MVP → 부문 순서로 등장 */
       .modal.open .hof-season { animation: rise .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 110ms); }
       .modal.open .hof-year { animation: slide-in .6s ease-out backwards; animation-delay: calc(var(--i, 0) * 110ms + 100ms); }
@@ -152,6 +160,7 @@
       .modal.open .hof-list li { animation: rise .35s ease-out backwards; animation-delay: calc(var(--i, 0) * 110ms + 420ms + var(--j, 0) * 50ms); }
       .hof-slam:active, .hof-mvp:active { transform: scale(.98); }
     }
+    .emoji-pop { position: fixed; z-index: 70; pointer-events: none; font-size: 22px; line-height: 1; margin: -11px 0 0 -11px; }
     .confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 70; pointer-events: none; }
 
     /* ===== 콘텐츠 탭 ===== */
@@ -716,14 +725,15 @@
       const items = [
         { icon: '👑', label: 'MOM', en: 'Man of the Match', v: aw.mom || '-' },
         { icon: '✌️', label: '더블더블', en: 'Double-Double', v: aw.doubleDouble || '-' },
-        { icon: '🏀', label: '득점왕', en: 'Top Scorer', v: aw.topScorer ? aw.topScorer.name : '-', sub: aw.topScorer ? `${aw.topScorer.points}점` : '' },
+        { icon: '🏀', label: '득점왕', en: 'Top Scorer', v: aw.topScorer ? aw.topScorer.name : '-', pts: aw.topScorer ? Number(aw.topScorer.points) || 0 : null },
       ];
-      $('roundAwards').innerHTML = items.map(a => `
-        <div class="ra-item">
+      $('roundAwards').innerHTML = items.map((a, i) => `
+        <div class="ra-item" style="--i:${i}" data-emoji="${a.v === '-' ? '' : a.icon}">
           <span class="ra-icon">${a.icon}</span>
           <span class="ra-label">${a.label}<em>${a.en}</em></span>
-          <span class="ra-value">${esc(a.v)}${a.sub ? `<small>${a.sub}</small>` : ''}</span>
+          <span class="ra-value">${esc(a.v)}${a.pts != null ? `<small><span class="ra-num" data-val="${a.pts}">${a.pts}</span>점</small>` : ''}</span>
         </div>`).join('');
+      playRoundAwards();
 
       // 원본 엑셀 링크 / 트레이드 버튼 (시즌마다 다름)
       $('excelLink').hidden = !m.excelUrl;
@@ -820,6 +830,38 @@
     }
     function playLeaders() {
       document.querySelectorAll('#leaders .ld-card').forEach((c, i) => playCard(c, i * 60));
+    }
+
+    function playRoundAwards() {
+      document.querySelectorAll('#roundAwards .ra-item').forEach((item, i) => {
+        item.classList.remove('pop');
+        replay(item, 'play');
+        const num = item.querySelector('.ra-num');
+        if (!num) return;
+        num.textContent = reduceMotion.matches ? num.dataset.val : 0;
+        setTimeout(() => countUp(num), i * 90 + 200);
+      });
+    }
+
+    // 이모지가 위로 튀어 오르며 사라짐
+    function burstEmoji(origin, emoji, count = 7) {
+      if (reduceMotion.matches || !emoji) return;
+      const rect = origin.getBoundingClientRect();
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'emoji-pop';
+        el.textContent = emoji;
+        el.style.left = `${rect.left + rect.width * (.15 + Math.random() * .7)}px`;
+        el.style.top = `${rect.top + rect.height / 2}px`;
+        document.body.appendChild(el);
+        const dx = (Math.random() - .5) * 80, dy = 70 + Math.random() * 90, rot = (Math.random() - .5) * 90;
+        el.animate([
+          { transform: 'translate(0, 0) scale(.5)', opacity: 0 },
+          { opacity: 1, offset: .15 },
+          { transform: `translate(${dx}px, ${-dy}px) rotate(${rot}deg) scale(1.3)`, opacity: 0 },
+        ], { duration: 900 + Math.random() * 500, delay: i * 45, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' })
+          .onfinish = () => el.remove();
+      }
     }
 
     // 색종이: 한 번 터지고 끝나는 가벼운 캔버스 효과 (작은 화면은 조각 수를 줄임)
@@ -1179,6 +1221,17 @@
       if (!star) return;
       if (star.classList.contains('hof-slam')) replay(star, 'replay');
       burstConfetti(star);
+    });
+    // 라운드 어워드 칸을 누르면: 이름 튀어오름 + 이모지, MOM은 색종이, 득점왕은 점수 카운트업
+    $('roundAwards').addEventListener('click', e => {
+      const item = e.target.closest('.ra-item');
+      if (!item || !item.dataset.emoji) return;
+      item.classList.remove('play');
+      replay(item, 'pop');
+      burstEmoji(item, item.dataset.emoji);
+      if (item.matches(':first-child')) burstConfetti(item);
+      const num = item.querySelector('.ra-num');
+      if (num) countUp(num);
     });
     // 부문 카드를 누르면 그 카드만 다시 재생
     $('leaders').addEventListener('click', e => {
