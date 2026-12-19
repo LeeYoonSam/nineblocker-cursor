@@ -1,28 +1,28 @@
 {
   "season": "2026년 10월",
-  "currentRound": 10,
-  "totalRounds": 15,
+  "currentRound": 11,
+  "totalRounds": 11,
   "standings": [
     {
       "team": "C",
       "name": "C팀",
       "wins": 13,
-      "losses": 7,
+      "losses": 9,
       "points": 40.0
-    },
-    {
-      "team": "A",
-      "name": "A팀",
-      "wins": 9,
-      "losses": 11,
-      "points": 27.0
     },
     {
       "team": "B",
       "name": "B팀",
-      "wins": 8,
+      "wins": 10,
       "losses": 12,
-      "points": 25.0
+      "points": 31.0
+    },
+    {
+      "team": "A",
+      "name": "A팀",
+      "wins": 10,
+      "losses": 12,
+      "points": 30.0
     }
   ],
   "roundHistory": [
@@ -391,17 +391,54 @@
           "points": 45
         }
       }
+    },
+    {
+      "round": 11,
+      "teams": [
+        {
+          "team": "A",
+          "name": "A팀",
+          "record": "10승 12패",
+          "wins": 10,
+          "losses": 12,
+          "points": 30.0
+        },
+        {
+          "team": "B",
+          "name": "B팀",
+          "record": "10승 12패",
+          "wins": 10,
+          "losses": 12,
+          "points": 31.0
+        },
+        {
+          "team": "C",
+          "name": "C팀",
+          "record": "13승 9패",
+          "wins": 13,
+          "losses": 9,
+          "points": 40.0
+        }
+      ],
+      "awards": {
+        "mom": "권인회",
+        "doubleDouble": "권인회, 김돈규",
+        "topScorer": {
+          "name": "강권열",
+          "points": 49
+        }
+      }
     }
   ],
   "updatedRounds": [
-    10
+    11
   ],
   "displayAwards": {
-    "mom": "김현준",
-    "doubleDouble": "김돈규",
+    "mom": "권인회",
+    "doubleDouble": "권인회, 김돈규",
     "topScorer": {
-      "name": "송진수",
-      "points": 45
+      "name": "강권열",
+      "points": 49
     }
   }
 }

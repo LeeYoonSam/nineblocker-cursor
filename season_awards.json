@@ -1,6 +1,20 @@
 {
   "seasonAwards": [
     {
+      "season": "202610",
+      "seasonName": "2026년 10월",
+      "awards": {
+        "mvp": "강재훈",
+        "topScorer": "강권열",
+        "rebound": "최효림",
+        "assist": "김동광",
+        "steal": "강재훈",
+        "block": "이승민",
+        "threePoint": "권인회",
+        "grandSlam": "김정호"
+      }
+    },
+    {
       "season": "202605",
       "seasonName": "2026년 5월",
       "awards": {

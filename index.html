@@ -563,6 +563,9 @@
       { key: 'assist', icon: '🎯', label: '어시스트왕' },
       { key: 'steal', icon: '🥷', label: '스틸왕' },
       { key: 'block', icon: '🛡️', label: '블록왕' },
+      // optional: 수상 내역이 있는 시즌에만 표시
+      { key: 'threePoint', icon: '🔥', label: '3점슛왕', optional: true },
+      { key: 'grandSlam', icon: '👑', label: '그랜드슬램', optional: true },
     ];
 
     const $ = id => document.getElementById(id);
@@ -974,7 +977,7 @@
             <span class="hof-title">${esc(e.seasonName || s)} 시즌</span>
           </header>
           <div class="hof-mvp"><span class="hof-mvp-label">SEASON MVP</span><span class="hof-mvp-name">${esc(aw.mvp || '-')}</span></div>
-          <ul class="hof-list">${AWARD_META.filter(a => a.key !== 'mvp').map(a => `
+          <ul class="hof-list">${AWARD_META.filter(a => a.key !== 'mvp' && (!a.optional || aw[a.key])).map(a => `
             <li><span>${a.icon}</span><span class="hof-label">${a.label}</span><span class="hof-name">${esc(aw[a.key] || '-')}</span></li>`).join('')}
           </ul>
         </article>`;
