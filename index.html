@@ -22,6 +22,7 @@
       --volt: #d4ff00;
       --volt-ink: #0a0a0a;
       --hot: #ff3b30;
+      --gold: #ffc233;
       --team-A: #3d7bff;
       --team-B: #00d084;
       --team-C: #ff8a00;
@@ -125,6 +126,34 @@
     .ra-value { font-family: var(--kr-display); font-size: 24px; line-height: 1.2; }
     .ra-value small { font-family: var(--display); font-size: 18px; margin-left: 8px; }
 
+    /* ===== 등장 효과 (transform/opacity만 사용, 모션 줄이기 설정 시 전부 꺼짐) ===== */
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes slam { from { opacity: 0; transform: scale(1.18); } 60% { opacity: 1; transform: scale(.98); } }
+    @keyframes grow { from { transform: scaleX(0); } }
+    @keyframes sweep { from { transform: translateX(-130%) skewX(-20deg); } to { transform: translateX(420%) skewX(-20deg); } }
+    @keyframes sweep-again { from { transform: translateX(-130%) skewX(-20deg); } to { transform: translateX(420%) skewX(-20deg); } }
+    @keyframes slide-in { from { opacity: 0; transform: translateX(28px); } }
+    @media (prefers-reduced-motion: no-preference) {
+      /* 부문별 선두: 카드 순차 등장 + 빛 스윕 + 막대 성장 */
+      .ld-card { --d: calc(var(--i, 0) * 60ms); }
+      .ld-card.solo { --d: 0ms; } /* 눌러서 다시 재생할 때는 순차 지연 없이 */
+      .ld-card.play { animation: rise .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--d); }
+      .ld-card.play::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .1), transparent); pointer-events: none; animation: sweep .8s ease-out both; animation-delay: calc(var(--d) + 200ms); }
+      .ld-card.play .ld-top { animation: rise .4s ease-out backwards; animation-delay: calc(var(--d) + 250ms); }
+      .ld-card.play .ld-rest li { animation: rise .35s ease-out backwards; animation-delay: calc(var(--d) + 300ms + var(--j, 0) * 70ms); }
+      .ld-card.play .ld-rest li::after { animation: grow .6s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--d) + 400ms + var(--j, 0) * 70ms); }
+      /* 역대 시상: 시즌 카드 → 그랜드슬램 → MVP → 부문 순서로 등장 */
+      .modal.open .hof-season { animation: rise .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 110ms); }
+      .modal.open .hof-year { animation: slide-in .6s ease-out backwards; animation-delay: calc(var(--i, 0) * 110ms + 100ms); }
+      .modal.open .hof-slam { animation: slam .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 110ms + 180ms); }
+      .modal.open .hof-slam::after { animation: sweep 1.1s ease-out 2 both; animation-delay: calc(var(--i, 0) * 110ms + 600ms); }
+      .modal.open .hof-slam.replay::after { animation: sweep-again .9s ease-out both; } /* 이름이 달라야 다시 재생됨 */
+      .modal.open .hof-mvp-name { animation: slam .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 110ms + 300ms); }
+      .modal.open .hof-list li { animation: rise .35s ease-out backwards; animation-delay: calc(var(--i, 0) * 110ms + 420ms + var(--j, 0) * 50ms); }
+      .hof-slam:active, .hof-mvp:active { transform: scale(.98); }
+    }
+    .confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 70; pointer-events: none; }
+
     /* ===== 콘텐츠 탭 ===== */
     .tabs-bar { position: sticky; top: var(--topbar-h); z-index: 25; background: var(--bg); border-bottom: 2px solid var(--ink); }
     .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
@@ -192,8 +221,17 @@
     .ld-name { font-family: var(--kr-display); font-size: 24px; }
     .ld-meta { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); }
     .ld-meta .team-badge { font-weight: 700; }
-    .ld-rest { order: 4; list-style: none; margin-top: 12px; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-dim); border-top: 1px solid var(--bg-3); }
-    .ld-rest li b { font-family: var(--mono); color: var(--ink); margin-left: 4px; }
+    .ld-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .ld-card:active { background: var(--bg-2); }
+    /* 2~4위: 1위 대비 비율을 막대로 표시 */
+    .ld-rest { order: 4; list-style: none; margin-top: 12px; font-size: 12.5px; color: var(--ink-dim); border-top: 1px solid var(--bg-3); }
+    .ld-rest li { position: relative; display: flex; align-items: baseline; gap: 8px; padding: 6px 0 7px; }
+    .ld-rest li::before, .ld-rest li::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; }
+    .ld-rest li::before { width: 100%; background: var(--bg-3); }
+    .ld-rest li::after { width: calc(var(--w, 0) * 100%); background: var(--ink-faint); transform-origin: left; }
+    .ld-rank { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); }
+    .ld-rname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ld-rest li b { font-family: var(--mono); color: var(--ink); }
 
     /* ===== 라운드 기록 ===== */
     .gamelog { border: 2px solid var(--ink); }
@@ -245,7 +283,12 @@
     .hof-head { position: relative; }
     .hof-year { position: absolute; right: -8px; top: -40px; font-family: var(--display); font-size: 120px; line-height: 1; color: var(--bg-3); pointer-events: none; }
     .hof-title { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--volt); letter-spacing: .1em; position: relative; }
-    .hof-mvp { position: relative; margin: 14px 0 18px; display: grid; }
+    /* 그랜드슬램: 시즌 카드 맨 위 */
+    .hof-slam { position: relative; overflow: hidden; display: grid; gap: 2px; margin-top: 14px; padding: 12px 14px; background: var(--gold); color: #0a0a0a; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .hof-slam-label { font-family: var(--display); font-size: 14px; letter-spacing: .08em; }
+    .hof-slam-name { font-family: var(--kr-display); font-size: 40px; line-height: 1.05; }
+    .hof-slam::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent); transform: translateX(-130%) skewX(-20deg); pointer-events: none; }
+    .hof-mvp { position: relative; margin: 14px 0 18px; display: grid; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .hof-mvp-label { justify-self: start; background: var(--volt); color: var(--volt-ink); font-family: var(--display); font-size: 15px; padding: 2px 10px; transform: skewX(-12deg); }
     .hof-mvp-name { font-family: var(--kr-display); font-size: 52px; line-height: 1.05; margin-top: 8px; }
     .hof-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bg-3); position: relative; }
@@ -366,6 +409,7 @@
 
       .hall { grid-template-columns: 1fr; padding: 12px; }
       .hof-mvp-name { font-size: 42px; }
+      .hof-slam-name { font-size: 34px; }
       .chat-fab { bottom: 16px; right: 16px; height: 46px; padding: 0 16px; }
       .chat-fab span { display: none; }
       .chat-modal { right: 16px; bottom: 74px; }
@@ -565,7 +609,6 @@
       { key: 'block', icon: '🛡️', label: '블록왕' },
       // optional: 수상 내역이 있는 시즌에만 표시
       { key: 'threePoint', icon: '🔥', label: '3점슛왕', optional: true },
-      { key: 'grandSlam', icon: '👑', label: '그랜드슬램', optional: true },
     ];
 
     const $ = id => document.getElementById(id);
@@ -712,6 +755,7 @@
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.panel === name));
       ['records', 'ranking', 'leaders', 'rounds'].forEach(p => $(`panel-${p}`).hidden = p !== name);
       layoutTable(); // 숨겨져 있던 동안 재지 못한 칸 폭을 다시 맞춤
+      if (name === 'leaders') playLeaders();
       // 탭바가 위에 붙어 있을 때는 패널 시작 위치로 맞춤
       const bar = $('tabsBar');
       if (bar.getBoundingClientRect().top <= topbarHeight() + 1) {
@@ -724,17 +768,110 @@
       $('leaders').innerHTML = GROUPS.map(g => {
         const field = '누적' + g.key;
         const [first, ...rest] = [...players].sort((a, b) => getPlayerValue(b, field) - getPlayerValue(a, field)).slice(0, 4);
+        const top = getPlayerValue(first, field);
         return `
-        <article class="ld-card">
+        <article class="ld-card" style="--i:${GROUPS.indexOf(g)}">
           <div class="ld-cat"><span>${g.label}</span><em>${g.short}</em></div>
           <div class="ld-top">
             <span class="ld-name">${esc(first.선수명)}</span>
             <span class="ld-meta"><span class="team-badge team-${esc(first.팀)}">${esc(first.팀)}</span> #${first.번호}</span>
           </div>
-          <div class="ld-val">${getPlayerValue(first, field)}<small>${g.short}</small></div>
-          <ol class="ld-rest">${rest.map(p => `<li><span>${esc(p.선수명)}</span><b>${getPlayerValue(p, field)}</b></li>`).join('')}</ol>
+          <div class="ld-val"><span class="ld-num" data-val="${top}">${top}</span><small>${g.short}</small></div>
+          <ol class="ld-rest">${rest.map((p, j) => {
+            const v = getPlayerValue(p, field);
+            return `<li style="--j:${j};--w:${top ? (v / top).toFixed(3) : 0}"><span class="ld-rank">${j + 2}</span><span class="ld-rname">${esc(p.선수명)}</span><b>${v}</b></li>`;
+          }).join('')}</ol>
         </article>`;
       }).join('');
+      if (activePanel === 'leaders') playLeaders();
+    }
+
+    // ===== 재미 효과 (모션 줄이기 설정이면 최종 상태만 표시) =====
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // 숫자를 0부터 올려 보여줌
+    function countUp(el, ms = 700) {
+      const to = Number(el.dataset.val) || 0;
+      const run = (el.countRun = (el.countRun || 0) + 1); // 겹쳐 실행되면 이전 것은 중단
+      if (reduceMotion.matches || !to) { el.textContent = to; return; }
+      const start = performance.now();
+      const step = now => {
+        if (el.countRun !== run) return;
+        const t = Math.min(1, (now - start) / ms);
+        el.textContent = Math.round(to * (1 - (1 - t) ** 3));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // CSS 애니메이션 다시 재생
+    function replay(el, cls) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    function playCard(card, delay = 0, solo = false) {
+      card.classList.toggle('solo', solo);
+      replay(card, 'play');
+      const num = card.querySelector('.ld-num');
+      num.textContent = reduceMotion.matches ? num.dataset.val : 0;
+      setTimeout(() => countUp(num), delay);
+    }
+    function playLeaders() {
+      document.querySelectorAll('#leaders .ld-card').forEach((c, i) => playCard(c, i * 60));
+    }
+
+    // 색종이: 한 번 터지고 끝나는 가벼운 캔버스 효과 (작은 화면은 조각 수를 줄임)
+    function burstConfetti(origin) {
+      if (reduceMotion.matches || document.querySelector('.confetti')) return;
+      const canvas = document.createElement('canvas');
+      canvas.className = 'confetti';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const rect = origin.getBoundingClientRect();
+      const ox = rect.left + rect.width / 2, oy = rect.top + rect.height / 2;
+      const colors = ['#d4ff00', '#ffc233', '#f5f5f0', '#3d7bff', '#00d084', '#ff8a00'];
+      const parts = Array.from({ length: w < 640 ? 45 : 80 }, () => {
+        const angle = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.1;
+        const speed = 5 + Math.random() * 9;
+        return {
+          x: ox, y: oy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          size: 5 + Math.random() * 6, rot: Math.random() * Math.PI, vr: (Math.random() - .5) * .4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+        };
+      });
+      const DURATION = 1700;
+      const start = performance.now();
+      let last = start;
+      const frame = now => {
+        const t = now - start;
+        const dt = Math.min(2, (now - last) / 16.7); // 프레임 속도와 무관하게 같은 궤적
+        last = now;
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalAlpha = Math.max(0, Math.min(1, (DURATION - t) / 400));
+        parts.forEach(p => {
+          p.vy += .35 * dt;
+          p.vx *= .99;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          ctx.restore();
+        });
+        if (t < DURATION) requestAnimationFrame(frame);
+        else canvas.remove();
+      };
+      requestAnimationFrame(frame);
     }
 
     // ===== 종합 랭킹 =====
@@ -967,18 +1104,19 @@
         box.innerHTML = '<p class="empty">아직 등록된 시상 내역이 없습니다.</p>';
         return;
       }
-      box.innerHTML = [...seasonAwardsData].sort((a, b) => String(b.season).localeCompare(String(a.season))).map(e => {
+      box.innerHTML = [...seasonAwardsData].sort((a, b) => String(b.season).localeCompare(String(a.season))).map((e, i) => {
         const aw = e.awards || {};
         const s = String(e.season);
         return `
-        <article class="hof-season">
+        <article class="hof-season" style="--i:${i}">
           <header class="hof-head">
             <span class="hof-year">${s.slice(2, 4)}.${s.slice(4)}</span>
             <span class="hof-title">${esc(e.seasonName || s)} 시즌</span>
           </header>
+          ${aw.grandSlam ? `<div class="hof-slam"><span class="hof-slam-label">👑 GRAND SLAM</span><span class="hof-slam-name">${esc(aw.grandSlam)}</span></div>` : ''}
           <div class="hof-mvp"><span class="hof-mvp-label">SEASON MVP</span><span class="hof-mvp-name">${esc(aw.mvp || '-')}</span></div>
-          <ul class="hof-list">${AWARD_META.filter(a => a.key !== 'mvp' && (!a.optional || aw[a.key])).map(a => `
-            <li><span>${a.icon}</span><span class="hof-label">${a.label}</span><span class="hof-name">${esc(aw[a.key] || '-')}</span></li>`).join('')}
+          <ul class="hof-list">${AWARD_META.filter(a => a.key !== 'mvp' && (!a.optional || aw[a.key])).map((a, j) => `
+            <li style="--j:${j}"><span>${a.icon}</span><span class="hof-label">${a.label}</span><span class="hof-name">${esc(aw[a.key] || '-')}</span></li>`).join('')}
           </ul>
         </article>`;
       }).join('');
@@ -1028,7 +1166,25 @@
     $('teamBtn').addEventListener('click', () => { renderTeam('A'); openModal('teamModal'); });
     document.querySelectorAll('.team-tab').forEach(t => t.addEventListener('click', () => renderTeam(t.dataset.team)));
     $('tradeBtn').addEventListener('click', () => { renderTrade(); openModal('tradeModal'); });
-    $('awardHistoryBtn').addEventListener('click', () => { renderAwardsModal(); openModal('awardsModal'); });
+    $('awardHistoryBtn').addEventListener('click', () => {
+      renderAwardsModal();
+      openModal('awardsModal');
+      // 최신 시즌의 맨 위 수상자(그랜드슬램, 없으면 MVP)에서 색종이
+      const star = $('awardsModalBody').querySelector('.hof-slam, .hof-mvp');
+      if (star) setTimeout(() => { if ($('awardsModal').classList.contains('open')) burstConfetti(star); }, 450);
+    });
+    // 수상자를 누르면 색종이 다시
+    $('awardsModalBody').addEventListener('click', e => {
+      const star = e.target.closest('.hof-slam, .hof-mvp');
+      if (!star) return;
+      if (star.classList.contains('hof-slam')) replay(star, 'replay');
+      burstConfetti(star);
+    });
+    // 부문 카드를 누르면 그 카드만 다시 재생
+    $('leaders').addEventListener('click', e => {
+      const card = e.target.closest('.ld-card');
+      if (card) playCard(card, 0, true);
+    });
     $('shareBtn').addEventListener('click', shareLeagueInfo);
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
     document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => {
